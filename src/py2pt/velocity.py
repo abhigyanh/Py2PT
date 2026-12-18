@@ -3,7 +3,7 @@
 import numpy as np
 import MDAnalysis as mda
 from tqdm import tqdm
-from concurrent.futures import ProcessPoolExecutor
+from joblib import Parallel, delayed
 from numba import njit
 
 from .spectrum import * 
@@ -264,15 +264,15 @@ def decompose_trajectory_velocities(residue_data, is_linear=False, n_workers=1, 
     """
     n_residues = len(residue_data)
     
-    # Parallelize over residues
-    results = []
-    with ProcessPoolExecutor(max_workers=n_workers) as executor:
-        # Create list of arguments for each residue - data is already in tuple form
-        process_args = [(positions, velocities, masses, is_linear, dt, temperature, FILTERING, filter_window, info)
-                       for positions, velocities, masses, info in residue_data]
-        for res_dos in tqdm(executor.map(_process_residue_wrapper, process_args), 
-                           total=n_residues, desc="DoS calculation"):
-            results.append(res_dos)
+    # Parallelize over residues using joblib
+    process_args = [(positions, velocities, masses, is_linear, dt, temperature, FILTERING, filter_window, info)
+                   for positions, velocities, masses, info in residue_data]
+    results = Parallel(n_jobs=n_workers, backend='loky')(
+        delayed(_process_residue)(*args) for args in process_args
+    )
+    
+    # Progress bar
+    results = list(tqdm(results, total=n_residues, desc="DoS calculation"))
     
     # Sum up all DOS components
     freqs = results[0][0]  # Frequencies will be the same for all residues

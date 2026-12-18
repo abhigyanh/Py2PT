@@ -15,6 +15,7 @@ dependencies = [
     "numba",
     "scipy",
     "pyyaml",
+    "joblib",
 ]
 
 [project.scripts]
