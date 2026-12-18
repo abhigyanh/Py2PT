@@ -10,6 +10,7 @@ import sys
 import os
 import gc
 import numpy as np
+from scipy import integrate
 
 import MDAnalysis as mda
 from MDAnalysis import transformations
@@ -280,9 +281,9 @@ def main():
         print("INFO: Using Savitsky-Golay filtering after FFT")
 
     # Integrate the power spectra
-    vt_integral = np.trapz(tDOS, freqs)
-    vr_integral = np.trapz(rDOS, freqs)
-    vv_integral = np.trapz(vDOS, freqs)
+    vt_integral = integrate.trapezoid(tDOS, freqs)
+    vr_integral = integrate.trapezoid(rDOS, freqs)
+    vv_integral = integrate.trapezoid(vDOS, freqs)
 
     # Print DOS spectra results
     print("\nIntegrated DOS Spectra:")
@@ -302,10 +303,10 @@ def main():
         print(f"-- This can lead to better convergence of entropy for short MD trajectories")
         print(f"-- Reference: M.A. Caro, T. Laurila, and O. Lopez-Acevedo, The Journal of Chemical Physics 145, (2016).")
 
-        tDOS *= 3*n_molecules/np.trapz(tDOS, freqs)
-        rDOS *= 3*n_molecules/np.trapz(rDOS, freqs)
+        tDOS *= 3*n_molecules/integrate.trapezoid(tDOS, freqs)
+        rDOS *= 3*n_molecules/integrate.trapezoid(rDOS, freqs)
         if CONSTRAINED_BONDS == False:
-            vDOS *= 3*n_molecules*(atoms_per_molecule-2)/np.trapz(vDOS, freqs)
+            vDOS *= 3*n_molecules*(atoms_per_molecule-2)/integrate.trapezoid(vDOS, freqs)
 
     # Calculate the total DOS
     DOS_total = tDOS+rDOS+vDOS
@@ -333,10 +334,10 @@ def main():
         print(f"-- This can lead to better convergence of entropy for short MD trajectories")
         print(f"-- Reference: M.A. Caro, T. Laurila, and O. Lopez-Acevedo, The Journal of Chemical Physics 145, (2016).")
 
-        tDOS *= 3*n_molecules/np.trapz(tDOS, freqs)
-        rDOS *= 3*n_molecules/np.trapz(rDOS, freqs)
+        tDOS *= 3*n_molecules/integrate.trapezoid(tDOS, freqs)
+        rDOS *= 3*n_molecules/integrate.trapezoid(rDOS, freqs)
         if CONSTRAINED_BONDS == False:
-            vDOS *= 3*n_molecules*(atoms_per_molecule-2)/np.trapz(vDOS, freqs)
+            vDOS *= 3*n_molecules*(atoms_per_molecule-2)/integrate.trapezoid(vDOS, freqs)
 
     # Calculate entropies
     S_tr = calculate_translational_entropy(
