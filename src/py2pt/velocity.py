@@ -201,10 +201,10 @@ def _process_residue(positions, velocities, masses, is_linear, dt, temperature, 
     n_atoms = len(masses)
     molecule_mass = np.sum(masses)
     
-    # Warn about residues with fewer than 3 atoms (no meaningful rotational DoS)
-    if n_atoms < 3:
-        print(f"WARNING: Residue {resname} {resid} has only {n_atoms} atoms "
-              f"(< 3 required for rotational DoS). Rotational contribution will be zero.")
+    # Warn about monoatomic residues (no rotational DoS possible)
+    if n_atoms < 2:
+        print(f"WARNING: Residue {resname} {resid} is monoatomic (1 atom). "
+              f"No rotational degrees of freedom; rDOS will be zero.")
     
     # Decompose velocities frame by frame
     vt, anguv, vv, evl = _decompose_residue_velocities_framewise(
