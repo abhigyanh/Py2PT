@@ -1,5 +1,4 @@
 build/*
-validation/*
 *.trr
 *.tpr
 *.trr_offsets.npz
