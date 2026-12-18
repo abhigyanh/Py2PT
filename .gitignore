@@ -6,3 +6,4 @@ validation/*
 *.trr_offsets.lock
 *.egg-info
 __pycache__
+reference_implementation

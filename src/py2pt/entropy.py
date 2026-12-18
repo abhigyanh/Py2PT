@@ -48,22 +48,18 @@ def decompose_translational_dos(nu: np.ndarray, DOS_tr: np.ndarray,
     f_tr = calculate_fluidicity(Delta_tr)
 
     DOS_tr_g = s0_tr/(1 + ((pi*s0_tr*nu)/(6*N*f_tr))**2)
-    DOS_tr_s = DOS_tr - DOS_tr_g
-
-    # Ensure DOS_tr_g does not exceed DOS_tr
-    # Cap DOS_tr_g at DOS_tr where DOS_tr_g > DOS_tr
-    DOS_tr_g = np.where(DOS_tr_g > DOS_tr, DOS_tr, DOS_tr_g)
-    # Recalculate DOS_tr_s based on the capped DOS_tr_g
-    DOS_tr_s = DOS_tr - DOS_tr_g
     
-    # If any negative values in DOS_rot_s, set them zero
-    tol = 1e-2
-    if np.any(DOS_tr_s < -tol):
-        print(f"Negative values in DOS_tr_s detected (less than {-tol})")
-        print(f"s0_tr: {s0_tr}")
-        # Print the largest negative value
-        most_negative = np.min(DOS_tr_s)
-        print(f"Most negative value in DOS_tr_s: {most_negative}")
+    # Edge cases per reference implementation (Gong, J. Chem. Phys. 139, 2013):
+    # f=0: all solid (gas=0). v=0 at nu[0]: gas=s0, solid=0 handled by formula
+    if f_tr <= 0:
+        DOS_tr_g[:] = 0.0
+        DOS_tr_s[:] = DOS_tr
+    else:
+        # Clamp gas-like DOS to never exceed total DoS
+        DOS_tr_g = np.where(DOS_tr_g > DOS_tr, DOS_tr, DOS_tr_g)
+        DOS_tr_s = DOS_tr - DOS_tr_g
+    
+
 
     if save_plot:
         spectra_list = [
@@ -115,26 +111,9 @@ def decompose_rotational_dos(nu: np.ndarray, DOS_rot: np.ndarray,
     Delta_rot = calculate_delta(T, V, N, m, s0_rot)
     f_rot = calculate_fluidicity(Delta_rot)
     DOS_rot_g = s0_rot/(1 + ((pi*s0_rot*nu)/(6*N*f_rot))**2)
+    # Clamp gas-like DOS to never exceed total DoS (per reference implementation)
+    DOS_rot_g = np.where(DOS_rot_g > DOS_rot, DOS_rot, DOS_rot_g)
     DOS_rot_s = DOS_rot - DOS_rot_g
-
-    # If any negative values in DOS_rot_s, do the following compensation
-    tol = 1e-2
-    if np.any(DOS_rot_s < -tol):
-        print(f"\nINFO: Negative values in DOS_rot_s detected (less than {-tol})")
-        print(f"s0_rot: {s0_rot}")
-        # Print the largest negative value
-        most_negative = np.min(DOS_rot_s)
-        print(f"Most negative value in DOS_rot_s: {most_negative}")
-        # Get the negative indices
-        neg_idx = np.where(DOS_rot_g > DOS_rot)
-        # Try two-phase decomposition again
-        print(f"Compensating by adding extraneous DOS_rot_g to DOS_rot and re-decomposing.")
-        DOS_rot[neg_idx] += np.abs(DOS_rot_g[neg_idx] - DOS_rot[neg_idx])
-        s0_rot = DOS_rot[0]
-        Delta_rot = calculate_delta(T, V, N, m, s0_rot)
-        f_rot = calculate_fluidicity(Delta_rot)
-        DOS_rot_g = s0_rot/(1 + ((pi*s0_rot*nu)/(6*N*f_rot))**2)
-        DOS_rot_s = DOS_rot - DOS_rot_g
 
     if save_plot:
         spectra_list = [

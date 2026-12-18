@@ -104,23 +104,29 @@ def vibrational_density_of_states(vel, masses, dt, temperature, FILTERING=False,
 
 def rotational_density_of_states(omega, I_lk, dt, temperature, FILTERING=False, filter_window=5):
     """
-    Compute the rotational density of states rDOS_sum(nu) from angular velocities and principal moments of inertia
-    for a single molecule.
+    Compute the rotational density of states rDOS_sum(nu) from inertia-weighted
+    angular velocities for a single molecule.
+    
+    The angular velocity input is expected to be the inertia-weighted quantity
+    anguv = Σ_k pomega[k] · evt[i][k] · sqrt(I_k), as used in the reference
+    implementation (Gong, J. Chem. Phys. 139, 2013). This ensures ⟨anguv²⟩ = kB·T
+    for each component, so the FFT power spectrum directly gives the DoS without
+    additional sqrt(I) scaling.
     
     Parameters
     ----------
     omega : np.ndarray
-        Angular velocities with shape (n_frames, 3) for a single molecule
+        Inertia-weighted angular velocities (anguv) with shape (n_frames, 3)
     I_lk : np.ndarray
-        Principal moments of inertia with shape (3,) for a single molecule
+        Principal moments of inertia — either shape (3,) for fixed values
+        or (n_frames, 3) for the full time series (kept for API compatibility,
+        no longer used in the computation)
     dt : float 
         Time step between frames in ps
     temperature : float
         Temperature in K
     FILTERING : bool, optional
         Whether to apply Blackman window
-    ZERO_CORRECTION : bool, optional
-        Whether to apply zero correction
     filter_window : int, optional
         Window size for Savitsky-Golay filter
         
@@ -134,18 +140,15 @@ def rotational_density_of_states(omega, I_lk, dt, temperature, FILTERING=False, 
     Raises
     ------
     ValueError
-        If omega has wrong shape (must be 2D) or I_lk is not 1D
+        If omega has wrong shape
     """
     conv1 = angstrom**2 * amu / eV / ps**2
     n_frames, n_dim = omega.shape
     
-    # Validate input shapes for single molecule
     if omega.ndim != 2:
         raise ValueError("omega must have shape (n_frames, 3) for single molecule")
-    if I_lk.ndim != 1:
-        raise ValueError("I_lk must have shape (3,) for single molecule")
-    if n_dim != 3 or len(I_lk) != 3:
-        raise ValueError("Both omega and I_lk must have 3 components")
+    if n_dim != 3:
+        raise ValueError("omega must have 3 components")
         
     n_freqs = n_frames // 2 + 1
     fft_normalization = dt / n_frames
@@ -153,15 +156,15 @@ def rotational_density_of_states(omega, I_lk, dt, temperature, FILTERING=False, 
         window = np.blackman(n_frames)
     else:
         window = np.ones(n_frames)
-        
+    
     rDOS_sum = np.zeros(n_freqs)
-    # Process single molecule
+    # omega is already inertia-weighted (anguv = omega * sqrt(I)), so no additional scaling
     for k in range(n_dim):
         windowed_signal = omega[:, k] * window
         fft_result = np.fft.rfft(windowed_signal)
         power_raw = np.abs(fft_result) ** 2
         power_norm = power_raw * fft_normalization/np.mean(window**2)
-        rDOS_sum += power_norm * I_lk[k]
+        rDOS_sum += power_norm
     freqs = np.fft.rfftfreq(n_frames, d=dt)
     if FILTERING:
         rDOS_sum = savgol_filter(rDOS_sum, window_length=filter_window, polyorder=3)

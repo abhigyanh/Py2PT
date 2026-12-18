@@ -63,6 +63,7 @@ def main():
     RENORMALIZE_DOS = config.get('renormalize', True)
     ZERO_CORRECTION = config.get('zero_correction', False)
 
+
     # Check if topology and trajectory files exist
     if not os.path.isfile(topology_file):
         print(f"Error: Topology file '{topology_file}' could not be found.")
@@ -93,6 +94,7 @@ def main():
     if ZERO_CORRECTION not in [True, False]:
         print("Error: ZERO_CORRECTION must be either true or false.")
         sys.exit(1)
+
     if volume_config is not None:
         try:
             volume_config = float(volume_config)
@@ -116,7 +118,7 @@ def main():
 
     #==========================================================================
     # Load and prepare trajectory
-    #==========================================================================
+    #===========
         # Load the simulation universe
     try:
         print("Loading trajectory...")
@@ -249,7 +251,7 @@ def main():
         dt=dt,
         temperature=temperature,
         FILTERING=FILTERING,
-        filter_window=filter_window
+        filter_window=filter_window,
     )
     print("Finished velocity decomposition and DOS calculation.")
     

@@ -29,8 +29,9 @@ def jit_decompose_velocity_core(positions, velocities, masses, is_linear):
     -------
     com_vel : np.ndarray
         Translational center-of-mass velocity, shape (3,)
-    omega : np.ndarray
-        Angular velocity vector, shape (3,)
+    anguv : np.ndarray
+        Inertia-weighted angular velocity (lab-frame, scaled by sqrt(I)),
+        shape (3,)
     vib_vel : np.ndarray
         Vibrational velocities, shape (n_atoms, 3)
     evl : np.ndarray
@@ -75,13 +76,23 @@ def jit_decompose_velocity_core(positions, velocities, masses, is_linear):
         if evl[i] > 1e-9:
             L_principal_i = np.dot(ang_mom, evt[:, i].copy())
             pomega[i] = L_principal_i / evl[i]
-    omega = np.dot(evt, pomega)
+    omega_lab = np.dot(evt, pomega)
     
-    # Calculate rotational and vibrational velocities
-    vr = np.cross(omega, rel_pos)
+    # Calculate inertia-weighted angular velocity (anguv) per reference implementation
+    # anguv[i] = Σ_k pomega[k] * evt[i][k] * sqrt(evl[k])
+    # This ensures ⟨anguv²⟩ = kB·T for each component, independent of I_k
+    anguv = np.zeros(3)
+    for i in range(3):
+        anguv[i] = 0.0
+        for k in range(3):
+            if evl[k] > 1e-9:
+                anguv[i] += pomega[k] * evt[i][k] * np.sqrt(evl[k])
+    
+    # Calculate rotational and vibrational velocities (need lab-frame omega here)
+    vr = np.cross(omega_lab, rel_pos)
     vib_vel = rel_vel - vr
     
-    return com_vel, omega, vib_vel, evl
+    return com_vel, anguv, vib_vel, evl
 
 def _decompose_residue_velocities_framewise(positions, velocities, masses, is_linear, n_frames):
     """
@@ -103,26 +114,27 @@ def _decompose_residue_velocities_framewise(positions, velocities, masses, is_li
     Returns
     -------
     tuple
-        (vt, vv, omega, evl) arrays with time dimension
+        (vt, vv, anguv, evl) arrays with time dimension,
+        where anguv is the inertia-weighted angular velocity
     """
     n_atoms = positions.shape[1]
     vt = np.zeros((n_frames, 3))
-    omega = np.zeros((n_frames, 3))
+    anguv = np.zeros((n_frames, 3))
     vv = np.zeros((n_frames, n_atoms, 3))
     evl = np.zeros((n_frames, 3))
     
     # Process each frame
     for frame in range(n_frames):
-        vt[frame], omega[frame], vv[frame], evl[frame] = jit_decompose_velocity_core(
+        vt[frame], anguv[frame], vv[frame], evl[frame] = jit_decompose_velocity_core(
             positions[frame], velocities[frame], masses, is_linear
         )
-    return vt, omega, vv, evl
+    return vt, anguv, vv, evl
 
 def _process_residue_wrapper(args):
     """Helper function to unpack arguments for multiprocessing"""
     return _process_residue(*args)
 
-def _process_residue(positions, velocities, masses, is_linear, dt, temperature, FILTERING, filter_window, residue_info):
+def _process_residue(positions, velocities, masses, is_linear, dt, temperature, FILTERING, filter_window, residue_info, USE_PRINCIPAL_OMEGA=False):
     """
     Process a single residue to calculate its translational, vibrational and rotational DOS.
     
@@ -163,7 +175,7 @@ def _process_residue(positions, velocities, masses, is_linear, dt, temperature, 
     molecule_mass = np.sum(masses)
     
     # Decompose velocities frame by frame
-    vt, omega, vv, evl = _decompose_residue_velocities_framewise(
+    vt, anguv, vv, evl = _decompose_residue_velocities_framewise(
         positions, velocities, masses, is_linear, n_frames
     )
     
@@ -171,9 +183,10 @@ def _process_residue(positions, velocities, masses, is_linear, dt, temperature, 
     freqs, tDOS = translational_density_of_states(vt, molecule_mass, dt, temperature, FILTERING, filter_window)
     _, vDOS = vibrational_density_of_states(vv, masses, dt, temperature, FILTERING, filter_window)
     
-    # For rotational DOS, we need time-averaged principal moments
-    I_avg = np.mean(evl, axis=0)  # Average over frames
-    _, rDOS = rotational_density_of_states(omega, I_avg, dt, temperature, FILTERING, filter_window)
+    # For rotational DOS, pass the full I(t) time series inside the FFT;
+    # also compute the average for reporting downstream.
+    I_avg = np.mean(evl, axis=0)
+    _, rDOS = rotational_density_of_states(anguv, evl, dt, temperature, FILTERING, filter_window)
 
     return freqs, tDOS, vDOS, rDOS, I_avg
 
