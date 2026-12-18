@@ -94,6 +94,43 @@ def jit_decompose_velocity_core(positions, velocities, masses, is_linear):
     
     return com_vel, anguv, vib_vel, evl
 
+@njit
+def jit_decompose_residue_velocities(positions, velocities, masses, is_linear):
+    """
+    JIT-compiled version that decomposes all frames in one call.
+    Avoids Python→JIT→Python transitions for each frame.
+    
+    Parameters
+    ----------
+    positions : np.ndarray
+        Positions array of shape (n_frames, n_atoms, 3)
+    velocities : np.ndarray
+        Velocities array of shape (n_frames, n_atoms, 3)
+    masses : np.ndarray
+        Masses array of shape (n_atoms,)
+    is_linear : bool
+        Whether the molecule is linear
+        
+    Returns
+    -------
+    tuple
+        (vt, vv, anguv, evl) arrays with time dimension,
+        where anguv is the inertia-weighted angular velocity
+    """
+    n_frames = positions.shape[0]
+    n_atoms = positions.shape[1]
+    vt = np.zeros((n_frames, 3))
+    anguv = np.zeros((n_frames, 3))
+    vv = np.zeros((n_frames, n_atoms, 3))
+    evl = np.zeros((n_frames, 3))
+    
+    for frame in range(n_frames):
+        vt[frame], anguv[frame], vv[frame], evl[frame] = jit_decompose_velocity_core(
+            positions[frame], velocities[frame], masses, is_linear
+        )
+    return vt, anguv, vv, evl
+
+
 def _decompose_residue_velocities_framewise(positions, velocities, masses, is_linear, n_frames):
     """
     Decompose velocity time series into components frame by frame.
@@ -117,17 +154,7 @@ def _decompose_residue_velocities_framewise(positions, velocities, masses, is_li
         (vt, vv, anguv, evl) arrays with time dimension,
         where anguv is the inertia-weighted angular velocity
     """
-    n_atoms = positions.shape[1]
-    vt = np.zeros((n_frames, 3))
-    anguv = np.zeros((n_frames, 3))
-    vv = np.zeros((n_frames, n_atoms, 3))
-    evl = np.zeros((n_frames, 3))
-    
-    # Process each frame
-    for frame in range(n_frames):
-        vt[frame], anguv[frame], vv[frame], evl[frame] = jit_decompose_velocity_core(
-            positions[frame], velocities[frame], masses, is_linear
-        )
+    return jit_decompose_residue_velocities(positions, velocities, masses, is_linear)
     return vt, anguv, vv, evl
 
 def _process_residue_wrapper(args):
