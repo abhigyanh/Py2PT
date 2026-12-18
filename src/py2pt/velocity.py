@@ -155,7 +155,6 @@ def _decompose_residue_velocities_framewise(positions, velocities, masses, is_li
         where anguv is the inertia-weighted angular velocity
     """
     return jit_decompose_residue_velocities(positions, velocities, masses, is_linear)
-    return vt, anguv, vv, evl
 
 def _process_residue_wrapper(args):
     """Helper function to unpack arguments for multiprocessing"""
@@ -199,7 +198,13 @@ def _process_residue(positions, velocities, masses, is_linear, dt, temperature, 
     """
     resname, resid = residue_info
     n_frames = positions.shape[0]
+    n_atoms = len(masses)
     molecule_mass = np.sum(masses)
+    
+    # Warn about residues with fewer than 3 atoms (no meaningful rotational DoS)
+    if n_atoms < 3:
+        print(f"WARNING: Residue {resname} {resid} has only {n_atoms} atoms "
+              f"(< 3 required for rotational DoS). Rotational contribution will be zero.")
     
     # Decompose velocities frame by frame
     vt, anguv, vv, evl = _decompose_residue_velocities_framewise(
