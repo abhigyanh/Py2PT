@@ -82,7 +82,7 @@ def calculate_fluidicity(delta: float) -> float:
     Calculate the fluidicity parameter using a polynomial root approach.
     
     This function rewrites the stabilized fluidicity equation as a polynomial
-    in x = \sqrt{f}, solves for all roots of that polynomial, and then
+    in x = √f, solves for all roots of that polynomial, and then
     selects the physically meaningful solution with [0,1].
     For non-positive Δ, the function returns 0.0.
     
@@ -127,21 +127,3 @@ def calculate_fluidicity(delta: float) -> float:
         
     # Usually there is only one valid root in [0, 1]; x^2 = f
     return np.max(valid_roots)**2
-
-def calculate_fluidicity_old(delta: float, method: str = 'brentq') -> float:
-    """
-    Calculate the fluidicity parameter by solving the fluidicity equation.
-    
-    Parameters
-    ----------
-    delta : float
-        Delta parameter from calculate_delta()
-        
-    Returns
-    -------
-    float
-        Fluidicity parameter (between 0 and 1)
-    """
-    print(f"INFO: Using {method} method to solve for fluidicity")
-    return root_scalar(lambda f: _equation_of_fluidicity(f, delta), 
-                      method=method, bracket=[1e-3, 1]).root

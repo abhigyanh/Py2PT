@@ -7,3 +7,5 @@ validation/*
 *.egg-info
 __pycache__
 reference_implementation
+.pi/
+.pi

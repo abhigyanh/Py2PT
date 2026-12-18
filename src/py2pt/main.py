@@ -11,6 +11,7 @@ import os
 import gc
 import numpy as np
 from scipy import integrate
+from tqdm import tqdm
 
 import MDAnalysis as mda
 from MDAnalysis import transformations
@@ -60,9 +61,16 @@ def main():
     FILTERING = config.get('filter', True)
     filter_window = config.get('filter_window', 5)
     CONSTRAINED_BONDS = config.get('constraints', False)
-    RENORMALIZE_DOS = config.get('renormalize', True)
+    renormalize_raw = config.get('renormalize', 'false')
     ZERO_CORRECTION = config.get('zero_correction', False)
 
+    # Normalize renormalize to string (handle bool/str/None)
+    if isinstance(renormalize_raw, bool):
+        RENORMALIZE_DOS = 'true' if renormalize_raw else 'false'
+    elif isinstance(renormalize_raw, str):
+        RENORMALIZE_DOS = renormalize_raw.lower()
+    else:
+        RENORMALIZE_DOS = 'false'
 
     # Check if topology and trajectory files exist
     if not os.path.isfile(topology_file):
@@ -88,8 +96,8 @@ def main():
     if CONSTRAINED_BONDS not in [True, False]:
         print("Error: CONSTRAINED_BONDS must be either true or false.")
         sys.exit(1)
-    if RENORMALIZE_DOS not in [False, 'false', 'before_f', 'after_f']:
-        print("Error: RENORMALIZE_DOS must be either 'false', 'before_f', or 'after_f'.")
+    if RENORMALIZE_DOS not in ['true', 'false', 'before_f', 'after_f']:
+        print("Error: RENORMALIZE_DOS must be 'true', 'false', 'before_f', or 'after_f'.")
         sys.exit(1)
     if ZERO_CORRECTION not in [True, False]:
         print("Error: ZERO_CORRECTION must be either true or false.")
@@ -367,7 +375,7 @@ def main():
     E_zpe = calculate_zero_point_energy(
         freqs, vDOS, temperature
     )
-    kinetic = (3*n_molecules)/(kB*temperature*eVtoJ) * (1 - f_tr/2 - f_rot/2)
+    kinetic = 1.5 * n_molecules * kB * temperature * eVtoJ * (1 - f_tr/2 - f_rot/2)
     E_minus_EMD = (-kinetic + E_tr + E_rot + E_vib)
 
     # Save and plot spectra
