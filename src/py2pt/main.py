@@ -282,7 +282,10 @@ def main():
     # Use moments averaged over frames and residues from velocity decomposition
     I_1, I_2, I_3 = np.mean(I_lk, axis=0)
     print(f"Averaged principal moments of inertia: I_1 = {I_1:.4f}, I_2 = {I_2:.4f}, I_3 = {I_3:.4f} amu·Å²")
-    plot_histogram(I_lk, filename="principal_moments_of_inertia.png")
+    try:
+        plot_histogram(I_lk, filename="principal_moments_of_inertia.png")
+    except ImportError:
+        print("WARNING: matplotlib not available, skipping principal moments histogram")
 
     # Print DOS calculation parameters
     print(f"\nCalculated DOS spectra at T = {temperature} K")
@@ -390,7 +393,10 @@ def main():
         {'freqs': freqs, 'DOS': DOS_total, 'label': 'Total'},
     ]
     save_spectra_txt(spectra_list, filename='density_of_states.txt')
-    plot_spectra(spectra_list, filename='density_of_states.png', xlim=[0,1500])
+    try:
+        plot_spectra(spectra_list, filename='density_of_states.png', xlim=[0,1500])
+    except ImportError:
+        print("WARNING: matplotlib not available, skipping DoS plot")
 
     # Calculate totals for each entropy-related row
     s0_total = s0_tr + s0_rot + s0_vib

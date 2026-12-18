@@ -1,10 +1,14 @@
-import matplotlib.pyplot as plt
 import numpy as np
 
 from .constants import *
 
 
 def plot_spectra(spectra_list, filename='output.png', xlim=[0,1500]):
+    """Plot multiple spectra on the same figure."""
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError:
+        raise ImportError("matplotlib is required for plot_spectra. Install with: pip install matplotlib")
     """
     Plot multiple spectra on the same figure.
     
@@ -74,6 +78,11 @@ def save_spectra_txt(spectra_list, filename='dos.txt'):
 
 
 def plot_histogram(I_lk, filename, bins=100, dpi=300):
+    """Plot per-residue principal moments of inertia as histograms."""
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError:
+        raise ImportError("matplotlib is required for plot_histogram. Install with: pip install matplotlib")
     """
     Plot per-residue principal moments of inertia as histograms.
 

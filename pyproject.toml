@@ -4,19 +4,21 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "py2pt"
-version = "1.42"
+version = "1.50"
 description = "2PT method for density of states spectra and entropy calculation"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "MDAnalysis",
     "numpy",
-    "matplotlib",
     "tqdm",
     "numba",
     "scipy",
     "pyyaml",
 ]
+
+[project.optional-dependencies]
+plot = ["matplotlib"]
 
 [project.scripts]
 py2pt = "py2pt.main:main"
