@@ -6,6 +6,7 @@ from scipy.signal import savgol_filter
 
 from .constants import *
 
+
 def translational_density_of_states(vt, molecule_mass, dt, temperature, FILTERING=False, filter_window=5):
     """
     Compute the mass-weighted power spectrum of a velocity array.
@@ -14,8 +15,8 @@ def translational_density_of_states(vt, molecule_mass, dt, temperature, FILTERIN
     ----------
     vt : np.ndarray
         Translational (center of mass) velocity array, shape (n_frames, 3)
-    mass : np.float
-        Molecular masses, float
+    molecule_mass : float
+        Molecular mass
     dt : float
         Time step between frames in ps
     temperature : float
@@ -34,19 +35,21 @@ def translational_density_of_states(vt, molecule_mass, dt, temperature, FILTERIN
     """
     conv1 = angstrom**2 * amu / eV / ps**2
     n_frames, n_dim = vt.shape
-    n_freqs = n_frames // 2 + 1  # for rfft
     fft_normalization = dt / n_frames
-    tdos_sum = np.zeros(n_freqs)
+    
     if FILTERING:
         window = np.blackman(n_frames)
     else:
         window = np.ones(n_frames)
-    for k in range(n_dim):
-        windowed_signal = vt[:, k] * window
-        fft_result = np.fft.rfft(windowed_signal)
-        power_raw = np.abs(fft_result)**2
-        power_norm = power_raw*fft_normalization/np.mean(window**2)
-        tdos_sum += power_norm * molecule_mass
+    
+    # Vectorized FFT: window all 3 components at once
+    windowed = vt * window[:, None]  # (n_frames, 3)
+    fft_results = np.fft.rfft(windowed, axis=0)  # (n_freqs, 3)
+    power = np.abs(fft_results)**2  # (n_freqs, 3)
+    
+    # Sum over components, weight by mass
+    tdos_sum = np.sum(power, axis=1) * fft_normalization / np.mean(window**2) * molecule_mass
+    
     freqs = np.fft.rfftfreq(n_frames, d=dt)
     if FILTERING:
         tdos_sum = savgol_filter(tdos_sum, window_length=filter_window, polyorder=3)
@@ -82,25 +85,28 @@ def vibrational_density_of_states(vel, masses, dt, temperature, FILTERING=False,
     """
     conv1 = angstrom**2 * amu / eV / ps**2
     n_frames, n_atoms, n_dim = vel.shape
-    n_freqs = n_frames // 2 + 1  # for rfft
     fft_normalization = dt / n_frames
-    vdos_sum = np.zeros(n_freqs)
+    
     if FILTERING:
         window = np.blackman(n_frames)
     else:
         window = np.ones(n_frames)
-    for j in range(n_atoms):
-        for k in range(n_dim):
-            windowed_signal = vel[:, j, k] * window
-            fft_result = np.fft.rfft(windowed_signal)
-            power_raw = np.abs(fft_result)**2
-            power_norm = power_raw*fft_normalization/np.mean(window**2)
-            vdos_sum += power_norm * masses[j]
+    
+    # Vectorized FFT: window all signals at once
+    windowed = vel * window[:, None, None]  # (n_frames, n_atoms, 3)
+    fft_results = np.fft.rfft(windowed, axis=0)  # (n_freqs, n_atoms, 3)
+    power = np.abs(fft_results)**2  # (n_freqs, n_atoms, 3)
+    
+    # Weight by masses and sum over atoms and dimensions
+    power_norm = power * fft_normalization / np.mean(window**2)
+    vdos_sum = np.sum(power_norm * masses[None, :, None], axis=(1, 2))  # (n_freqs,)
+    
     freqs = np.fft.rfftfreq(n_frames, d=dt)
     if FILTERING:
         vdos_sum = savgol_filter(vdos_sum, window_length=filter_window, polyorder=3)
     vdos_sum = vdos_sum * 2/(kB*temperature) * conv1
     return freqs, vdos_sum
+
 
 def rotational_density_of_states(omega, I_lk, dt, temperature, FILTERING=False, filter_window=5):
     """
@@ -150,23 +156,23 @@ def rotational_density_of_states(omega, I_lk, dt, temperature, FILTERING=False, 
     if n_dim != 3:
         raise ValueError("omega must have 3 components")
         
-    n_freqs = n_frames // 2 + 1
     fft_normalization = dt / n_frames
+    
     if FILTERING:
         window = np.blackman(n_frames)
     else:
         window = np.ones(n_frames)
     
-    rDOS_sum = np.zeros(n_freqs)
-    # omega is already inertia-weighted (anguv = omega * sqrt(I)), so no additional scaling
-    for k in range(n_dim):
-        windowed_signal = omega[:, k] * window
-        fft_result = np.fft.rfft(windowed_signal)
-        power_raw = np.abs(fft_result) ** 2
-        power_norm = power_raw * fft_normalization/np.mean(window**2)
-        rDOS_sum += power_norm
+    # Vectorized FFT: window all 3 components at once
+    windowed = omega * window[:, None]  # (n_frames, 3)
+    fft_results = np.fft.rfft(windowed, axis=0)  # (n_freqs, 3)
+    power = np.abs(fft_results)**2  # (n_freqs, 3)
+    
+    # Sum over components
+    rDOS_sum = np.sum(power, axis=1) * fft_normalization / np.mean(window**2)
+    
     freqs = np.fft.rfftfreq(n_frames, d=dt)
     if FILTERING:
         rDOS_sum = savgol_filter(rDOS_sum, window_length=filter_window, polyorder=3)
     rDOS_sum = rDOS_sum * 2/(kB*temperature) * conv1
-    return freqs, rDOS_sum 
+    return freqs, rDOS_sum
