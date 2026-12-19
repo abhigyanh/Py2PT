@@ -1,77 +1,0 @@
-
-================================================================================
-Running Py2PT (version 1.42)
-Loading Topology: ../prod.tpr
-Loading Trajectory: ../traj.whole.trr
-nproc: 12
-Loading trajectory...
-Loading trajectory data into memory (this may take a while)...
-Preparing arrays for 12501 frames and 1536 atoms...
-Reading frames:   0%|          | 0/12501 [00:00<?, ?it/s]Reading frames:   5%|▍         | 597/12501 [00:00<00:01, 5966.79it/s]Reading frames:  10%|▉         | 1198/12501 [00:00<00:01, 5990.48it/s]Reading frames:  14%|█▍        | 1803/12501 [00:00<00:01, 6015.65it/s]Reading frames:  19%|█▉        | 2415/12501 [00:00<00:01, 6053.16it/s]Reading frames:  24%|██▍       | 3021/12501 [00:00<00:01, 6033.91it/s]Reading frames:  29%|██▉       | 3629/12501 [00:00<00:01, 6048.76it/s]Reading frames:  34%|███▍      | 4239/12501 [00:00<00:01, 6059.45it/s]Reading frames:  39%|███▉      | 4849/12501 [00:00<00:01, 6070.78it/s]Reading frames:  44%|████▎     | 5460/12501 [00:00<00:01, 6081.09it/s]Reading frames:  49%|████▊     | 6074/12501 [00:01<00:01, 6094.40it/s]Reading frames:  53%|█████▎    | 6688/12501 [00:01<00:00, 6107.38it/s]Reading frames:  58%|█████▊    | 7299/12501 [00:01<00:00, 6107.58it/s]Reading frames:  63%|██████▎   | 7910/12501 [00:01<00:00, 6100.16it/s]Reading frames:  68%|██████▊   | 8525/12501 [00:01<00:00, 6113.33it/s]Reading frames:  73%|███████▎  | 9137/12501 [00:01<00:00, 5948.58it/s]Reading frames:  78%|███████▊  | 9747/12501 [00:01<00:00, 5991.00it/s]Reading frames:  83%|████████▎ | 10357/12501 [00:01<00:00, 6022.50it/s]Reading frames:  88%|████████▊ | 10964/12501 [00:01<00:00, 6035.60it/s]Reading frames:  93%|█████████▎| 11573/12501 [00:01<00:00, 6050.27it/s]Reading frames:  97%|█████████▋| 12186/12501 [00:02<00:00, 6073.81it/s]Reading frames: 100%|██████████| 12501/12501 [00:02<00:00, 6053.12it/s]
-Creating in-memory trajectory...
-Trajectory loading complete
-
-================================================================================
-                              TRAJECTORY INFORMATION
-================================================================================
-Time step:                0.004 ps
-Selection string:         not name MW
-Number of atoms:          1536
-Number of molecules:      512
-Atoms per molecule:       3
-Mass per molecule:        18.02 amu
-Simulation volume:        25088.39 Å³ (calculated from trajectory)
-Mass density:             6.105e-01 g/cm³
-Temperature:              613.15 K
-
-================================================================================
-                              USER DEFINED OPTIONS
-================================================================================
-FFT filtering:            True
-FFT filter window:        5
-Constrained bonds:        True
-Renomalize DOS:           false
-
-================================================================================
-               VELOCITY DECOMPOSITION & DENSITY OF STATES SPECTRA
-================================================================================
-Splicing trajectory by selection group:   0%|          | 0/512 [00:00<?, ?it/s]Splicing trajectory by selection group:   4%|▎         | 19/512 [00:00<00:02, 188.04it/s]Splicing trajectory by selection group:   7%|▋         | 38/512 [00:00<00:02, 185.91it/s]Splicing trajectory by selection group:  11%|█         | 57/512 [00:00<00:02, 185.42it/s]Splicing trajectory by selection group:  15%|█▍        | 76/512 [00:00<00:02, 184.75it/s]Splicing trajectory by selection group:  19%|█▊        | 95/512 [00:00<00:02, 184.48it/s]Splicing trajectory by selection group:  22%|██▏       | 114/512 [00:00<00:02, 184.67it/s]Splicing trajectory by selection group:  26%|██▌       | 133/512 [00:00<00:02, 184.74it/s]Splicing trajectory by selection group:  30%|██▉       | 152/512 [00:00<00:01, 184.38it/s]Splicing trajectory by selection group:  33%|███▎      | 171/512 [00:00<00:01, 184.40it/s]Splicing trajectory by selection group:  37%|███▋      | 190/512 [00:01<00:01, 184.47it/s]Splicing trajectory by selection group:  41%|████      | 209/512 [00:01<00:01, 184.43it/s]Splicing trajectory by selection group:  45%|████▍     | 228/512 [00:01<00:01, 184.66it/s]Splicing trajectory by selection group:  48%|████▊     | 247/512 [00:01<00:01, 184.78it/s]Splicing trajectory by selection group:  52%|█████▏    | 266/512 [00:01<00:01, 184.21it/s]Splicing trajectory by selection group:  56%|█████▌    | 285/512 [00:01<00:01, 184.42it/s]Splicing trajectory by selection group:  59%|█████▉    | 304/512 [00:01<00:01, 184.73it/s]Splicing trajectory by selection group:  63%|██████▎   | 323/512 [00:01<00:01, 184.69it/s]Splicing trajectory by selection group:  67%|██████▋   | 342/512 [00:01<00:00, 184.62it/s]Splicing trajectory by selection group:  71%|███████   | 361/512 [00:01<00:00, 184.95it/s]Splicing trajectory by selection group:  74%|███████▍  | 380/512 [00:02<00:00, 184.75it/s]Splicing trajectory by selection group:  78%|███████▊  | 399/512 [00:02<00:00, 184.83it/s]Splicing trajectory by selection group:  82%|████████▏ | 418/512 [00:02<00:00, 185.05it/s]Splicing trajectory by selection group:  85%|████████▌ | 437/512 [00:02<00:00, 184.69it/s]Splicing trajectory by selection group:  89%|████████▉ | 456/512 [00:02<00:00, 184.34it/s]Splicing trajectory by selection group:  93%|█████████▎| 475/512 [00:02<00:00, 184.43it/s]Splicing trajectory by selection group:  96%|█████████▋| 494/512 [00:02<00:00, 184.20it/s]Splicing trajectory by selection group: 100%|██████████| 512/512 [00:02<00:00, 184.64it/s]
-Performing velocity decomposition and DOS calculation...
-DoS calculation:   0%|          | 0/512 [00:00<?, ?it/s]DoS calculation: 100%|██████████| 512/512 [00:00<00:00, 3940336.97it/s]
-Finished velocity decomposition and DOS calculation.
-
-================================================================================
-                         TWO-PHASE THERMODYNAMICS ANALYSIS
-================================================================================
-Averaged principal moments of inertia: I_1 = 0.5968, I_2 = 1.3440, I_3 = 1.9408 amu·Å²
-
-Calculated DOS spectra at T = 613.15 K
-INFO: Using Blackman windowing before FFT
-INFO: Using Savitsky-Golay filtering after FFT
-
-Integrated DOS Spectra:
-----------------------------------------
-Translational:          1532.3044
-Rotational:             1533.3875
-Vibrational:               0.0000
-----------------------------------------
-Total:                  3065.6919
-
-Decomposing density of states...
---------------------------------------------------
-DOS decomposition finished.
-
-INFO: Using Carnahan-Starling hard-sphere equation of state
-Hard sphere packing fraction (y = 0.145) and compressibility (z = 1.861)
-
-TWO-PHASE THERMODYNAMICS RESULTS:
-----------------------------------------------------------------------------------------------------
-Parameter              Translational      Rotational     Vibrational           Total
-----------------------------------------------------------------------------------------------------
-S_0 (ps)                     1089.44           98.72            0.00         1188.16
-Delta                        1.87546         0.16994         0.00000         2.04540
-Fluidicity                   0.67374         0.24455         0.00000         0.91830
-S (J/molK)                     85.26           37.35            0.00          122.61
-E - E(MD) (kJ/mol)             10.41           14.44            0.00           20.71
-ZPE (kJ/mol)                                                    0.00                
-----------------------------------------------------------------------------------------------------

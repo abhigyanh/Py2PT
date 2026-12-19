@@ -1,7 +1,0 @@
-# E-E(MD):(kJ/mol)   Translational   Rotational   Vibrational   ZPE   Kinetic-E   Total
-6.568
-10.710
-0.000
-0.000
-2.960
-14.318
