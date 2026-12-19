@@ -1,0 +1,72 @@
+
+================================================================================
+Running Py2PT (version 1.42)
+Loading Topology: ../prod.tpr
+Loading Trajectory: ../traj.whole.trr
+nproc: 12
+Loading trajectory...
+Loading trajectory data into memory (this may take a while)...
+Preparing arrays for 12501 frames and 1536 atoms...
+Creating in-memory trajectory...
+Trajectory loading complete
+
+================================================================================
+                              TRAJECTORY INFORMATION
+================================================================================
+Time step:                0.004 ps
+Selection string:         not name MW
+Number of atoms:          1536
+Number of molecules:      512
+Atoms per molecule:       3
+Mass per molecule:        18.02 amu
+Simulation volume:        15319.88 Å³ (calculated from trajectory)
+Mass density:             9.998e-01 g/cm³
+Temperature:              273.16 K
+
+================================================================================
+                              USER DEFINED OPTIONS
+================================================================================
+FFT filtering:            False
+FFT filter window:        5
+Constrained bonds:        True
+Renomalize DOS:           false
+
+================================================================================
+               VELOCITY DECOMPOSITION & DENSITY OF STATES SPECTRA
+================================================================================
+Performing velocity decomposition and DOS calculation...
+Finished velocity decomposition and DOS calculation.
+
+================================================================================
+                         TWO-PHASE THERMODYNAMICS ANALYSIS
+================================================================================
+Averaged principal moments of inertia: I_1 = 0.5968, I_2 = 1.3440, I_3 = 1.9408 amu·Å²
+
+Calculated DOS spectra at T = 273.16 K
+
+Integrated DOS Spectra:
+----------------------------------------
+Translational:          1533.0711
+Rotational:             1536.1482
+Vibrational:               0.0000
+----------------------------------------
+Total:                  3069.2193
+
+Decomposing density of states...
+--------------------------------------------------
+DOS decomposition finished.
+
+INFO: Using Carnahan-Starling hard-sphere equation of state
+Hard sphere packing fraction (y = 0.428) and compressibility (z = 8.171)
+
+TWO-PHASE THERMODYNAMICS RESULTS:
+----------------------------------------------------------------------------------------------------
+Parameter              Translational      Rotational     Vibrational           Total
+----------------------------------------------------------------------------------------------------
+S_0 (ps)                      119.33            7.75            0.00          127.08
+Delta                        0.16162         0.01050         0.00000         0.17211
+Fluidicity                   0.23852         0.05525         0.00000         0.29377
+S (J/molK)                     48.53            9.88            0.00           58.41
+E - E(MD) (kJ/mol)              6.43           10.68            0.00           14.20
+ZPE (kJ/mol)                                                    0.00                
+----------------------------------------------------------------------------------------------------

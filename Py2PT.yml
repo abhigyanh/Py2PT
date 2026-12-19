@@ -17,6 +17,7 @@
 #       renormalize: false | before_f | after_f
 #         (use false to disable; choose before_f/after_f to renormalize the DoS)
 #       zero_correction: true|false
+#   - nproc: number of parallel workers for residue-level decomposition
 #
 
 # Simulation temperature (in Kelvin)
