@@ -3,10 +3,10 @@ channels:
   - conda-forge
 dependencies:
   - python>=3.11
+  - mdanalysis
   - numpy
   - scipy
   - tqdm
   - numba
   - pyyaml
   - joblib
-  - mda-xdrlib
