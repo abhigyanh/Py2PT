@@ -1,12 +1,14 @@
 # Py2PT.yml — configuration template
 #
 # Usage:
-#   - Put this file in the directory where you run Py2PT (default name: Py2PT.yml), OR
-#   - Point to it explicitly:
-#       py2pt -c Py2PT.yml
+#   py2pt --top topol.tpr --traj traj.trr -c Py2PT.yml
+#
+# CLI arguments (required):
+#   --top     Topology file path
+#   --traj    Trajectory file path
+#   --jobs    Number of parallel workers (default: 1)
 #
 # Notes:
-#   - File paths below can be absolute or relative to your working directory.
 #   - Units:
 #       temperature: K
 #       volume: Å^3  (optional; if omitted, volume is computed from the trajectory box)
@@ -26,10 +28,6 @@ temperature: 300.0
 # If you leave this commented out (or set it to null), Py2PT will compute volume from the trajectory box.
 # It is assumed that the simulation corresponding to the trajectory was an NVT simulation.
 # volume: 123456.0
-
-# Input files
-topology: topol.tpr
-trajectory: traj.trr
 
 # Atom selection (MDAnalysis selection language is supported)
 selection: all

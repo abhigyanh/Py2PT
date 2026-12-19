@@ -42,6 +42,8 @@ def main():
     )
     parser.add_argument('-c', '--config', type=str, help='Path to the Py2PT config file (default: Py2PT.yml)', default='Py2PT.yml')
     parser.add_argument('-j', '--jobs', type=int, default=1, help='Number of processors for parallel processing')
+    parser.add_argument('--top', type=str, help='Topology file path')
+    parser.add_argument('--traj', type=str, help='Trajectory file path')
     args = parser.parse_args()
     if len(sys.argv) == 1:
         parser.print_help()
@@ -54,8 +56,16 @@ def main():
     # Extract values from the config file
     temperature = config.get('temperature', 300.0)
     volume_config = config.get('volume', None)
-    topology_file = config.get('topology', 'topol.tpr')
-    trajectory_file = config.get('trajectory', 'traj.trr')
+    topology_file = args.top
+    trajectory_file = args.traj
+
+    if not topology_file:
+        print("Error: --top is required.")
+        sys.exit(1)
+    if not trajectory_file:
+        print("Error: --traj is required.")
+        sys.exit(1)
+
     selection_string = config.get('selection', 'all')
     nproc = args.jobs
     sigma = config.get('sigma', 1)
