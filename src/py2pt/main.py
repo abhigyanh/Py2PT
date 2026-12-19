@@ -41,6 +41,7 @@ def main():
         description="Calculate density of states spectra and entropy of a molecular dynamics trajectory using 2PT method."
     )
     parser.add_argument('-c', '--config', type=str, help='Path to the Py2PT config file (default: Py2PT.yml)', default='Py2PT.yml')
+    parser.add_argument('-j', '--jobs', type=int, default=1, help='Number of processors for parallel processing')
     args = parser.parse_args()
     if len(sys.argv) == 1:
         parser.print_help()
@@ -56,7 +57,7 @@ def main():
     topology_file = config.get('topology', 'topol.tpr')
     trajectory_file = config.get('trajectory', 'traj.trr')
     selection_string = config.get('selection', 'all')
-    nproc = config.get('nproc', 1)
+    nproc = args.jobs
     sigma = config.get('sigma', 1)
     FILTERING = config.get('filter', True)
     filter_window = config.get('filter_window', 5)

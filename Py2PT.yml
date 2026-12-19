@@ -17,7 +17,6 @@
 #       renormalize: false | before_f | after_f
 #         (use false to disable; choose before_f/after_f to renormalize the DoS)
 #       zero_correction: true|false
-#   - nproc: number of parallel workers for residue-level decomposition
 #
 
 # Simulation temperature (in Kelvin)
@@ -34,9 +33,6 @@ trajectory: traj.trr
 
 # Atom selection (MDAnalysis selection language is supported)
 selection: all
-
-# Parallelism (molecule-level parallel decomposition; higher nproc may speed up the analysis, but beware of memory usage)
-nproc: 1
 
 # Rotational symmetry number (e.g., 1 for most molecules; 2 for water etc)
 sigma: 1
