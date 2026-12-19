@@ -19,10 +19,20 @@ The method decomposes translational and rotational degrees of freedom into **gas
 
 ## Installation
 
+**Option 1: pip only**
+
 ```bash
 pip install .
 # or with uv
 uv pip install .
+```
+
+**Option 2: conda + pip** (recommended for better dependency control)
+
+```bash
+conda env create -f environment.yml
+conda activate py2pt
+pip install .
 ```
 
 ## Usage
