@@ -1,0 +1,5 @@
+# S:(J/mol K)   Translational   Rotational   Vibrational   Total
+118.082
+50.070
+0.000
+168.152

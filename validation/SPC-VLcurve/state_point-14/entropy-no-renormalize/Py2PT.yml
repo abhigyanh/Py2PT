@@ -1,0 +1,11 @@
+temperature: 647.29
+topology: ../prod.tpr
+trajectory: ../traj.whole.trr
+selection: not name MW
+nproc: 12
+sigma: 2
+filter: true
+filter_window: 5
+constraints: true
+renormalize: false
+zero_correction: false
